@@ -111,7 +111,7 @@ PluginComponent {
                 StyledText {
                     anchors.centerIn: parent
                     text: (cell.modelData.appId || "?").charAt(0).toUpperCase()
-                    font.pixelSize: Math.max(8, parent.width * 0.35)
+                    font.pixelSize: Theme.fontSizeSmall
                     color: Theme.primary
                 }
 
