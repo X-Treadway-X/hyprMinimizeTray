@@ -13,7 +13,7 @@ PluginComponent {
     id: root
 
     property var minimized: []
-    readonly property real iconPx: Theme.barIconSize(root.barThickness)
+    readonly property real iconPx: root.iconSize
 
     function refresh() {
         const toplevels = Hyprland.toplevels;
