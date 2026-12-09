@@ -3,9 +3,9 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Widgets
 import qs.Common
+import qs.Modules.Plugins
 import qs.Services
 import qs.Widgets
-import qs.Modules.Plugins
 
 // Bar widget: minimized windows as dimmed icons in the DankBar. Click = restore.
 // Hidden while nothing is minimized. Works on every bar/monitor.
@@ -13,25 +13,20 @@ PluginComponent {
     id: root
 
     property var minimized: []
-    readonly property real iconPx: Math.max(20, Math.round((root.widgetThickness > 0 ? root.widgetThickness : 40) * 0.7))
-    readonly property string procId: "hyprMinimizeTray.clients." + Math.floor(Math.random() * 1e9)
+    readonly property real iconPx: Theme.barIconSize(root.barThickness)
 
     function refresh() {
-        Proc.runCommand(root.procId, ["hyprctl", "clients", "-j"], (stdout, exitCode) => {
-            if (exitCode !== 0)
-                return;
-            let list = [];
-            try {
-                list = JSON.parse(stdout);
-            } catch (e) {
-                return;
-            }
-            root.minimized = list.filter(c => c.workspace && c.workspace.name === "special:minimized").map(c => ({
-                        address: c.address,
-                        appId: c.class || c.initialClass || "unknown",
-                        title: c.title || ""
-                    }));
-        }, 60, undefined, root);
+        const toplevels = Hyprland.toplevels;
+        const list = (toplevels && toplevels.values) || [];
+        root.minimized = list.filter((t) => {
+            return t.workspace && t.workspace.name === "special:minimized";
+        }).map((t) => {
+            return ({
+                "address": t.address,
+                "appId": (t.wayland && t.wayland.appId) || (t.lastIpcObject && t.lastIpcObject.class) || "unknown",
+                "title": t.title || ""
+            });
+        });
     }
 
     function restore(address) {
@@ -41,7 +36,6 @@ PluginComponent {
     Component.onCompleted: refresh()
 
     Connections {
-        target: Hyprland
         function onRawEvent(event) {
             switch (event.name) {
             case "openwindow":
@@ -54,18 +48,14 @@ PluginComponent {
                 break;
             }
         }
+
+        target: Hyprland
     }
 
     Timer {
         id: refreshDelay
-        interval: 100
-        onTriggered: root.refresh()
-    }
 
-    Timer {
-        interval: 5000
-        running: true
-        repeat: true
+        interval: 100
         onTriggered: root.refresh()
     }
 
@@ -74,8 +64,8 @@ PluginComponent {
 
         Item {
             id: cell
-            required property var modelData
 
+            required property var modelData
             readonly property var entry: DesktopEntries.heuristicLookup(Paths.moddedAppId(modelData.appId))
 
             width: root.iconPx + Theme.spacingXS * 2
@@ -89,6 +79,7 @@ PluginComponent {
 
             IconImage {
                 id: iconImg
+
                 anchors.centerIn: parent
                 implicitSize: root.iconPx
                 source: Paths.getAppIcon(cell.modelData.appId, cell.entry)
@@ -114,16 +105,20 @@ PluginComponent {
                     font.pixelSize: Math.max(8, parent.width * 0.35)
                     color: Theme.primary
                 }
+
             }
 
             MouseArea {
                 id: area
+
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: root.restore(cell.modelData.address)
             }
+
         }
+
     }
 
     horizontalBarPill: Component {
@@ -135,7 +130,9 @@ PluginComponent {
                 model: root.minimized
                 delegate: trayIcon
             }
+
         }
+
     }
 
     verticalBarPill: Component {
@@ -147,6 +144,9 @@ PluginComponent {
                 model: root.minimized
                 delegate: trayIcon
             }
+
         }
+
     }
+
 }
