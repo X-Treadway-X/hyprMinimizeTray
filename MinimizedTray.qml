@@ -30,7 +30,12 @@ PluginComponent {
     }
 
     function restore(address) {
-        Quickshell.execDetached(["sh", "-c", "exec \"$HOME/.local/bin/hypr-unminimize.sh\" \"$1\"", "sh", address]);
+        const pluginPath = pluginService.getPluginPath("hyprMinimizeTray");
+        if (!pluginPath) {
+            console.error("Hypr Minimize Tray: Could not find plugin directory.");
+            return ;
+        }
+        Quickshell.execDetached(["bash", pluginPath + "/scripts/hypr-unminimize.sh", address]);
     }
 
     Component.onCompleted: refresh()
