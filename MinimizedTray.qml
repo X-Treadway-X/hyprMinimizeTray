@@ -35,7 +35,11 @@ PluginComponent {
             console.error("Hypr Minimize Tray: Could not find plugin directory.");
             return ;
         }
-        Quickshell.execDetached(["bash", pluginPath + "/scripts/hypr-unminimize.sh", address]);
+        // Hyprland may provide a bare hexadecimal address.
+        // The restore script expects the address to start with 0x.
+        const rawAddress = String(address);
+        const normalizedAddress = rawAddress.startsWith("0x") ? rawAddress : "0x" + rawAddress;
+        Quickshell.execDetached(["bash", pluginPath + "/scripts/hypr-unminimize.sh", normalizedAddress]);
     }
 
     Component.onCompleted: refresh()
