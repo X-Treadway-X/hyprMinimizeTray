@@ -39,24 +39,19 @@ DMS installs the plugin repository under:
 ~/.config/dms/plugins/hyprMinimizeTray/
 ```
 
-### 2. Run the guided setup
+### 2. Helper scripts
 
-Open a terminal and run:
+Both helper scripts are bundled with the plugin. No separate installation is required.
 
-```bash
-cd ~/.config/dms/plugins/hyprMinimizeTray
-bash install/install.sh
-```
-
-The installer checks for `hyprctl` and `jq`, then installs:
+They are located in:
 
 ```text
-~/.local/bin/
+~/.config/dms/plugins/hyprMinimizeTray/scripts/
 ├── hypr-minimize.sh
 └── hypr-unminimize.sh
 ```
 
-It asks before replacing existing files. It does not edit your Hyprland configuration.
+The scripts require `hyprctl` and `jq`, which must be available on your system.
 
 ### 3. Add your own keyboard shortcut
 
@@ -65,13 +60,13 @@ The plugin does **not** configure a keybind automatically. Choose a shortcut tha
 For example, to use **Super + T**, add this to your Hyprland Lua configuration:
 
 ```lua
-hl.bind("SUPER + T", hl.dsp.exec_cmd("~/.local/bin/hypr-minimize.sh"))
+hl.bind("SUPER + T", hl.dsp.exec_cmd("~/.config/dms/plugins/hyprMinimizeTray/scripts/hypr-minimize.sh"))
 ```
 
 You can replace `SUPER + T` with any available key combination. For example:
 
 ```lua
-hl.bind("SUPER + M", hl.dsp.exec_cmd("~/.local/bin/hypr-minimize.sh"))
+hl.bind("SUPER + M", hl.dsp.exec_cmd("~/.config/dms/plugins/hyprMinimizeTray/scripts/hypr-minimize.sh"))
 ```
 
 Reload your Hyprland configuration using your normal configuration-reload method.
@@ -86,17 +81,17 @@ dms restart
 
 ```text
 Press your configured shortcut
-          |
-          v
+         |
+         v
 Active window moves to special:minimized
-          |
-          v
+         |
+         v
 Its dimmed icon appears in DankBar
-          |
-          v
+         |
+         v
 Click the dimmed icon
-          |
-          v
+         |
+         v
 Window is restored and focused
 ```
 
@@ -118,21 +113,15 @@ HYPR_RESTORE_TO=current
 
 First disable/remove the widget through **DMS Settings → Plugins**.
 
-Then remove the helper scripts:
+The plugin's scripts are bundled inside its directory, so no separate helper-script uninstall is required.
+
+If you previously used an older version that copied scripts into `~/.local/bin`, you can remove those old copies manually:
 
 ```bash
-cd ~/.config/dms/plugins/hyprMinimizeTray
-bash install/uninstall.sh
+rm -i ~/.local/bin/hypr-minimize.sh ~/.local/bin/hypr-unminimize.sh
 ```
 
-The uninstaller removes only:
-
-```text
-~/.local/bin/hypr-minimize.sh
-~/.local/bin/hypr-unminimize.sh
-```
-
-It does not touch your Hyprland configuration, keybindings, or other files.
+This does not touch your Hyprland configuration or keybindings.
 
 After removing the plugin through DMS, its plugin directory can be removed by DMS. If you installed it manually from Git, remove that plugin directory yourself.
 
@@ -147,10 +136,10 @@ After removing the plugin through DMS, its plugin directory can be removed by DM
 
 ### Clicking an icon does nothing
 
-Check that the restore script exists and is executable:
+Check that the bundled restore script exists and is executable:
 
 ```bash
-ls -l ~/.local/bin/hypr-unminimize.sh
+ls -l ~/.config/dms/plugins/hyprMinimizeTray/scripts/hypr-unminimize.sh
 ```
 
 Check dependencies:
@@ -168,10 +157,10 @@ cat "${XDG_RUNTIME_DIR:-/tmp}/hypr-minimize.log"
 
 ### The shortcut does nothing
 
-Check that the keybind points to the installed script:
+Check that the keybind points to the bundled minimize script:
 
 ```lua
-hl.bind("SUPER + T", hl.dsp.exec_cmd("~/.local/bin/hypr-minimize.sh"))
+hl.bind("SUPER + T", hl.dsp.exec_cmd("~/.config/dms/plugins/hyprMinimizeTray/scripts/hypr-minimize.sh"))
 ```
 
 Make sure you selected a key combination that is not already assigned.
@@ -192,6 +181,8 @@ hyprMinimizeTray/
     ├── install.sh
     └── uninstall.sh
 ```
+
+The `install/` scripts are legacy setup utilities. The current plugin does not require them.
 
 ## License
 
